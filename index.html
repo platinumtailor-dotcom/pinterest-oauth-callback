@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>The Platinum Tailor - Pinterest Auth</title>
+  <style>
+    body { font-family: Arial, sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; background: #f0f0f0; }
+    .box { background: white; padding: 40px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); text-align: center; max-width: 500px; }
+    h1 { color: #e60023; }
+    .code { background: #f5f5f5; padding: 10px; border-radius: 6px; word-break: break-all; font-family: monospace; font-size: 13px; margin: 10px 0; }
+    .tick { font-size: 60px; }
+  </style>
+</head>
+<body>
+<div class="box">
+  <div class="tick">✅</div>
+  <h1>Authentication Successful</h1>
+  <p><strong>The Platinum Tailor</strong> has been granted access to Pinterest.</p>
+  <p>Authorisation code received:</p>
+  <div class="code" id="code">Loading...</div>
+  <p>This code is now being exchanged for an access token to enable automated posting.</p>
+</div>
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const code = params.get('code');
+  document.getElementById('code').textContent = code || 'No code found';
+</script>
+</body>
+</html>
+```
+
+---
+
+**4. Once GitHub Pages is live (takes 1-2 mins), go to developers.pinterest.com/apps/1551966 and replace the redirect URI:**
+
+Remove `https://localhost` and add:
+```
+https://platinumtailor-dotcom.github.io/pinterest-oauth-callback
+```
+
+---
+
+**5. Then the OAuth URL to use in your demo video will be:**
+```
+https://www.pinterest.com/oauth/?client_id=1551966&redirect_uri=https://platinumtailor-dotcom.github.io/pinterest-oauth-callback&response_type=code&scope=boards:read,boards:write,pins:read,pins:write,user_accounts:read
