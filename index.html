@@ -8,6 +8,7 @@
     h1 { color: #e60023; }
     .code { background: #f5f5f5; padding: 10px; border-radius: 6px; word-break: break-all; font-family: monospace; font-size: 13px; margin: 10px 0; }
     .tick { font-size: 60px; }
+    .token { background: #e8f5e9; padding: 10px; border-radius: 6px; word-break: break-all; font-family: monospace; font-size: 11px; margin: 10px 0; color: #2e7d32; }
   </style>
 </head>
 <body>
@@ -17,28 +18,49 @@
   <p><strong>The Platinum Tailor</strong> has been granted access to Pinterest.</p>
   <p>Authorisation code received:</p>
   <div class="code" id="code">Loading...</div>
-  <p>This code is now being exchanged for an access token to enable automated posting.</p>
+  <div id="token-section" style="display:none">
+    <p>✅ Access token successfully obtained:</p>
+    <div class="token" id="token"></div>
+    <p><strong>Copy this token and update your GitHub secret.</strong></p>
+  </div>
+  <div id="error-section" style="display:none">
+    <p style="color:red" id="error"></p>
+  </div>
 </div>
 <script>
-  const params = new URLSearchParams(window.location.search);
-  const code = params.get('code');
-  document.getElementById('code').textContent = code || 'No code found';
+const params = new URLSearchParams(window.location.search);
+const code = params.get('code');
+document.getElementById('code').textContent = code || 'No code found';
+
+if (code) {
+  const clientId = '1551966';
+  const clientSecret = '11cb8ba6936f3ac5fc171d1cd0e2615cc8135df6';
+  const redirectUri = window.location.origin + window.location.pathname;
+  const credentials = btoa(clientId + ':' + clientSecret);
+
+  fetch('https://api.pinterest.com/v5/oauth/token', {
+    method: 'POST',
+    headers: {
+      'Authorization': 'Basic ' + credentials,
+      'Content-Type': 'application/x-www-form-urlencoded'
+    },
+    body: 'grant_type=authorization_code&code=' + code + '&redirect_uri=' + encodeURIComponent(redirectUri)
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.access_token) {
+      document.getElementById('token').textContent = data.access_token;
+      document.getElementById('token-section').style.display = 'block';
+    } else {
+      document.getElementById('error').textContent = JSON.stringify(data);
+      document.getElementById('error-section').style.display = 'block';
+    }
+  })
+  .catch(err => {
+    document.getElementById('error').textContent = 'Error: ' + err.message;
+    document.getElementById('error-section').style.display = 'block';
+  });
+}
 </script>
 </body>
 </html>
-```
-
----
-
-**4. Once GitHub Pages is live (takes 1-2 mins), go to developers.pinterest.com/apps/1551966 and replace the redirect URI:**
-
-Remove `https://localhost` and add:
-```
-https://platinumtailor-dotcom.github.io/pinterest-oauth-callback
-```
-
----
-
-**5. Then the OAuth URL to use in your demo video will be:**
-```
-https://www.pinterest.com/oauth/?client_id=1551966&redirect_uri=https://platinumtailor-dotcom.github.io/pinterest-oauth-callback&response_type=code&scope=boards:read,boards:write,pins:read,pins:write,user_accounts:read
